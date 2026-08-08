@@ -6,6 +6,7 @@ from utils.common import (
     LLMTool,
     ToolImplOutput,
 )
+from utils.failure_monitor import FailureMonitor
 from utils.llm_client import LLMClient, TextResult
 from utils.workspace_manager import WorkspaceManager
 from tools.complete_tool import CompleteTool
@@ -125,6 +126,10 @@ try breaking down the task into smaller steps and call this tool multiple times.
         self.dialog.add_user_prompt(instruction)
         self.interrupted = False
 
+        # Per-rollout failure monitor: deterministic, training-free detection of
+        # a doomed rollout (looping / tool-error cascade). Fresh state per run.
+        failure_monitor = FailureMonitor()
+
         remaining_turns = self.max_turns
         while remaining_turns > 0:
             remaining_turns -= 1
@@ -207,6 +212,27 @@ try breaking down the task into smaller steps and call this tool multiple times.
                         tool_result = result
 
                     self.dialog.add_tool_call_result(tool_call, tool_result)
+
+                    # Real-time failure detection: if this rollout is looping or
+                    # cascading tool errors, abort early so a best-of-N ensembler
+                    # reclaims the candidate budget instead of spending the rest
+                    # of the horizon on a doomed sample (arXiv:2608.02464).
+                    failure_flag = failure_monitor.observe(
+                        tool_call.tool_name, tool_call.tool_input, tool_result
+                    )
+                    if failure_flag is not None:
+                        abort_message = (
+                            f"Agent aborted: {failure_flag.kind} detected at "
+                            f"turn {failure_flag.turn} ({failure_flag.message})."
+                        )
+                        self.logger_for_agent_logs.info(
+                            f"[failure_monitor] {abort_message}"
+                        )
+                        return ToolImplOutput(
+                            tool_output=abort_message,
+                            tool_result_message=f"failure_monitor:{failure_flag.kind}",
+                            auxiliary_data={"failure_flag": failure_flag.kind},
+                        )
 
                     if self.complete_tool.should_stop:
                         # Add a fake model response, so the next turn is the user's

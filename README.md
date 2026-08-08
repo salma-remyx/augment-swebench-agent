@@ -273,3 +273,22 @@ Contributions are welcome! Please open an issue or submit a pull request.
 ## License
 
 This project is licensed under the MIT License.
+
+## Agent failure monitor
+
+The agent turn loop (`tools/agent.py`, `run_impl`) watches each step's telemetry
+with a deterministic, training-free monitor (`utils/failure_monitor.py`) and
+aborts a doomed rollout early when it detects either of two signatures:
+
+- **looping** — the same tool call (same tool and identical input) repeats
+  several turns in a row.
+- **tool-error cascade** — tool results are themselves errors for several turns
+  in a row.
+
+Aborting early returns control to the caller so the majority-vote ensembler
+reclaims the candidate budget instead of spending the whole turn horizon on a
+sample that is already stuck. The checks are parameter-free and carry no
+per-deployment calibration. Adapted from *Real-Time Detection and Repair of
+LLM Agent Failures* (the training-free detection + early-abort repair layers;
+the paper's trained monitor is not included).
+
