@@ -50,7 +50,12 @@ observed_landing_zones:
     call_site_specifics: ''
     branch: trajdebug-tracing-error-lifecycle-to-identify-critical-failu
     timestamp: '2026-08-08T05:28:09Z'
-  last_observed: '2026-08-08T05:28:09Z'
+  - arxiv: 2608.02464v1
+    mode: ''
+    call_site_specifics: ''
+    branch: real-time-detection-and-repair-of-llm-agent-failures
+    timestamp: '2026-08-08T23:22:46Z'
+  last_observed: '2026-08-08T23:22:46Z'
 - path: tools/
   shape_tags:
   - registry-add
@@ -95,4 +100,4 @@ rejected_shapes:
   - arxiv: 2505.16901v4
     timestamp: '2026-08-01T12:32:02Z'
 coordination_signals: []
-last_updated: '2026-08-08T05:28:09Z'
+last_updated: '2026-08-08T23:22:46Z'
