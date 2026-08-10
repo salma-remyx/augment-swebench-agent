@@ -273,3 +273,29 @@ Contributions are welcome! Please open an issue or submit a pull request.
 ## License
 
 This project is licensed under the MIT License.
+
+## Candidate-file retrieval (`find_relevant_files`)
+
+The agent ships with a `find_relevant_files` tool that locates the files most
+relevant to a task or bug report and returns a short, confidence-ranked list
+to open first. Calling it early cuts the rounds the agent spends on
+`grep`/`find`/`view_file` while exploring the repo, freeing context for the
+actual patch.
+
+- Adapters: `utils/repo_file_retriever.py` (retrieval engine) and
+  `tools/repo_file_retriever_tool.py` (`LLMTool` wrapper).
+- By default it uses a parameter-free lexical scorer with precision filtering:
+  low-confidence candidates are dropped rather than dumped into the agent's
+  context (returning nothing and falling back to `grep` is preferred over
+  surfacing wrong files).
+- To A/B a learned retrieval model (e.g. CodeGrep served on vLLM/SGLang), set
+  `RETRIEVER_ENDPOINT` to a URL that accepts `{"query", "files"}` and returns a
+  ranked `{"files": [...]}`. The tool falls back to the lexical scorer if the
+  endpoint is unreachable.
+
+Adapted from "CodeGrep: An RL-Trained Retrieval Agent for LLM Coding Agents"
+(arXiv:2608.05886), which introduces a dedicated retrieval agent that hands
+candidate files to a frozen downstream coding agent and finds that retrieval
+only helps once candidate-file precision crosses a threshold — the design
+encoded in this tool's filtering.
+
