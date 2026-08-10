@@ -89,7 +89,12 @@ observed_landing_zones:
       constructed by cli.py:129 and run_agent_on_swebench_problem.
     branch: phoenixrepair-rethinking-repair-strategy-exploration-in-soft-v2
     timestamp: '2026-08-07T12:33:39Z'
-  last_observed: '2026-08-07T12:33:39Z'
+  - arxiv: 2608.05886v1
+    mode: ''
+    call_site_specifics: ''
+    branch: codegrep-an-rl-trained-retrieval-agent-for-llm-coding-agents
+    timestamp: '2026-08-10T10:48:19Z'
+  last_observed: '2026-08-10T10:48:19Z'
 rejected_shapes:
 - shape_tag: null
   reason_code: null
@@ -102,4 +107,4 @@ rejected_shapes:
   - arxiv: 2410.22480v1
     timestamp: '2026-08-09T16:53:05Z'
 coordination_signals: []
-last_updated: '2026-08-09T16:53:05Z'
+last_updated: '2026-08-10T10:48:19Z'
