@@ -106,5 +106,7 @@ rejected_shapes:
     timestamp: '2026-08-01T12:32:02Z'
   - arxiv: 2410.22480v1
     timestamp: '2026-08-09T16:53:05Z'
+  - arxiv: 2502.18581v1
+    timestamp: '2026-08-13T14:55:07Z'
 coordination_signals: []
-last_updated: '2026-08-10T10:48:19Z'
+last_updated: '2026-08-13T14:55:07Z'
