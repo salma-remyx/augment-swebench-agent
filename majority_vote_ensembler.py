@@ -20,6 +20,7 @@ from tqdm import tqdm
 
 from prompts.ensembler_prompt import build_ensembler_prompt
 from utils.llm_client import get_client, TextPrompt
+from utils.pairwise_judge import select as pairwise_select
 from utils.solution_verifier import select as verifier_select
 
 # Optional selector with the (instruction, candidates) -> index contract
@@ -62,6 +63,13 @@ def parse_args():
         help="Repeated-evaluation count (n_evaluations) for --verifier: score "
         "each directed pair this many times (with sampling) and average to "
         "reduce scoring variance (default: 8, matching the paper)",
+    )
+    parser.add_argument(
+        "--pairwise-judge",
+        action="store_true",
+        help="Select candidates with the PairJudge RM binary pairwise judge "
+        "and knockout tournament (arXiv:2501.13007) instead of the "
+        "single-shot o1 majority vote",
     )
     return parser.parse_args()
 
@@ -261,8 +269,9 @@ def main():
     args = parse_args()
 
     # --verifier selects candidates via LLM-as-a-Verifier scoring (Claude
-    # Sonnet 4); otherwise fall back to the single-shot o1 majority vote.
-    if args.verifier:
+    # Sonnet 4); --pairwise-judge via the PairJudge RM knockout tournament;
+    # otherwise fall back to the single-shot o1 majority vote.
+    if args.verifier or args.pairwise_judge:
         if not os.environ.get("ANTHROPIC_API_KEY"):
             print("Error: ANTHROPIC_API_KEY environment variable is not set")
             sys.exit(1)
@@ -271,7 +280,15 @@ def main():
         sys.exit(1)
 
     selector: Optional[Selector] = None
-    if args.verifier:
+    if args.pairwise_judge:
+
+        def _pairwise_judge_selector(
+            instruction: str, candidates: List[str]
+        ) -> Optional[int]:
+            return pairwise_select(instruction, candidates)
+
+        selector = _pairwise_judge_selector
+    elif args.verifier:
 
         def _verifier_selector(
             instruction: str, candidates: List[str]

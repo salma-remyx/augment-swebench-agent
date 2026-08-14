@@ -239,6 +239,28 @@ python majority_vote_ensembler.py example_ensembler_data.jsonl --output_path res
 This makes it straightforward to A/B test the two selection strategies on the
 same candidate set.
 
+#### PairJudge RM selection (`--pairwise-judge`)
+
+Pass `--pairwise-judge` to select candidates with a *binary* pairwise judge
+and a knockout tournament (Claude Sonnet 4) instead of the single-shot o1
+majority vote. The judge never assigns a numeric score — it sees two
+candidates (A and B) together, verifies both step by step in the same call,
+and emits a Correct/Incorrect judgement for each. Those judgements drive a
+knockout tournament: candidates are grouped into teams (identical diffs share
+a team), paired across teams, and the loser of each match is eliminated; the
+tournament stops as soon as the survivors converge to one team or one
+candidate, so wrong candidates are eliminated in O(N) matches rather than the
+O(N²) of a round robin. Adapted from *PairJudge RM: Perform Best-of-N Sampling
+with Knockout Tournament* (arXiv:2501.13007); see `utils/pairwise_judge.py`.
+
+```bash
+python majority_vote_ensembler.py example_ensembler_data.jsonl --output_path results.json --pairwise-judge
+```
+
+The paper's judge is an SFT model trained on PairJudge-432K; this repo has no
+training path, so the judge here is the same Claude client as the `--verifier`
+path, driven by a zero-shot step-verification prompt instead.
+
 ## Development
 
 ### Running Tests
