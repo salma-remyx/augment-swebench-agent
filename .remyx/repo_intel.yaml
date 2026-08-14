@@ -55,7 +55,14 @@ observed_landing_zones:
     call_site_specifics: ''
     branch: real-time-detection-and-repair-of-llm-agent-failures
     timestamp: '2026-08-08T23:22:46Z'
-  last_observed: '2026-08-08T23:22:46Z'
+  - arxiv: 2501.13007v2
+    mode: Mode 2 (adapted port)
+    call_site_specifics: '`majority_vote_ensembler.py` main(): the new `--pairwise-judge`
+      CLI flag constructs `_pairwise_judge_selector` and passes it as the `Selector`
+      into the existing `process_problem` branch, the same seam'
+    branch: pairjudge-rm-perform-best-of-n-sampling-with-knockout-tourna
+    timestamp: '2026-08-14T12:51:21Z'
+  last_observed: '2026-08-14T12:51:21Z'
 - path: tools/
   shape_tags:
   - registry-add
@@ -109,4 +116,4 @@ rejected_shapes:
   - arxiv: 2502.18581v1
     timestamp: '2026-08-13T14:55:07Z'
 coordination_signals: []
-last_updated: '2026-08-13T14:55:07Z'
+last_updated: '2026-08-14T12:51:21Z'
